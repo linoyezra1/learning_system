@@ -1,4 +1,15 @@
 // API utility - centralizes API calls to backend
+import type { NextRequest } from 'next/server';
+
+/** Forward auth + locale headers from a Next.js API route to Express */
+export function proxyHeaders(request: NextRequest): Record<string, string> {
+  const headers: Record<string, string> = {};
+  const auth = request.headers.get('authorization');
+  if (auth) headers['Authorization'] = auth;
+  const locale = request.headers.get('x-locale');
+  if (locale) headers['X-Locale'] = locale;
+  return headers;
+}
 
 // Get API URL - works in both client and server
 export function getApiUrl(): string {

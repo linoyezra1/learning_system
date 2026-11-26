@@ -1,4 +1,4 @@
-/**
+npm run migrate-i18n-ennpm run migrate-i18n-en/**
  * Standalone script: sync students from users.xlsx into the database.
  * Uses DATABASE_URL from .env (e.g. your Railway PostgreSQL).
  * Run from project root: node server/scripts/sync-users-from-excel.js

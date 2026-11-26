@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getInternalApiUrl } from '@/lib/api';
+import { getInternalApiUrl, proxyHeaders } from '@/lib/api';
 
 export async function GET(
   request: NextRequest,
@@ -16,9 +16,7 @@ export async function GET(
     const API_URL = getInternalApiUrl();
     const response = await fetch(`${API_URL}/api/courses/${params.courseId}`, {
       method: 'GET',
-      headers: {
-        'Authorization': authHeader,
-      },
+      headers: proxyHeaders(request),
     });
 
     const data = await response.json();

@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
-// File on disk and download filename (English to avoid encoding issues)
 const DOWNLOAD_FILENAME = 'study-guide.pdf';
 const DOWNLOAD_API = '/api/materials/download';
 
 export default function MaterialsPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [materials, setMaterials] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,8 +24,8 @@ export default function MaterialsPage() {
     setMaterials([
       {
         id: 1,
-        title: 'חוברת הקורס המלאה',
-        description: 'חוברת הקורס המלאה להורדה והדפסה',
+        titleKey: 'materials.fullHandbook',
+        descKey: 'materials.fullHandbookDesc',
         type: 'pdf',
       },
     ]);
@@ -39,35 +41,36 @@ export default function MaterialsPage() {
         window.open(url, '_blank');
       } else {
         const errorData = await response.json();
-        alert(errorData.error || 'שגיאה בפתיחת הקובץ להדפסה');
+        alert(errorData.error || t('materials.printError'));
       }
     } catch (error) {
       console.error('Print error:', error);
-      alert('שגיאה בפתיחת הקובץ להדפסה');
+      alert(t('materials.printError'));
     }
   };
 
   if (loading) {
-    return <div className="loading">טוען חומרים...</div>;
+    return <div className="loading">{t('materials.loading')}</div>;
   }
 
   return (
     <div className="app-shell">
       <header className="app-header">
         <div className="container">
-          <h1>חומרי לימוד</h1>
-          <button onClick={() => router.push('/dashboard')} className="btn btn-secondary">
-            חזרה
-          </button>
+          <h1>{t('materials.title')}</h1>
+          <div className="header-actions">
+            <LanguageSwitcher compact />
+            <button onClick={() => router.push('/dashboard')} className="btn btn-secondary">
+              {t('common.back')}
+            </button>
+          </div>
         </div>
       </header>
 
       <div className="container" style={{ padding: '2rem 0' }}>
         <div className="card">
-          <h2>חומרי הקורס</h2>
-          <p style={{ margin: '1rem 0', color: 'var(--muted)' }}>
-            כאן תוכל להוריד ולהדפיס את חומרי הלימוד של הקורס
-          </p>
+          <h2>{t('materials.heading')}</h2>
+          <p style={{ margin: '1rem 0', color: 'var(--muted)' }}>{t('materials.intro')}</p>
 
           <div style={{ marginTop: '1.5rem' }}>
             {materials.length > 0 ? (
@@ -81,14 +84,16 @@ export default function MaterialsPage() {
                     marginBottom: '1rem',
                     display: 'flex',
                     justifyContent: 'space-between',
-                    alignItems: 'center'
+                    alignItems: 'center',
+                    gap: '1rem',
+                    flexWrap: 'wrap',
                   }}
                 >
                   <div>
-                    <h3>{material.title}</h3>
-                    {material.description && (
-                      <p style={{ margin: '0.5rem 0 0 0', color: 'var(--muted)' }}>{material.description}</p>
-                    )}
+                    <h3>{t(material.titleKey)}</h3>
+                    <p style={{ margin: '0.5rem 0 0 0', color: 'var(--muted)' }}>
+                      {t(material.descKey)}
+                    </p>
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <a
@@ -97,34 +102,30 @@ export default function MaterialsPage() {
                       className="btn btn-primary"
                       style={{ textDecoration: 'none', color: 'inherit' }}
                     >
-                      הורד
+                      {t('materials.download')}
                     </a>
-                    <button
-                      onClick={() => handlePrint()}
-                      className="btn btn-secondary"
-                    >
-                      הדפס
+                    <button onClick={() => handlePrint()} className="btn btn-secondary">
+                      {t('materials.print')}
                     </button>
                   </div>
                 </div>
               ))
             ) : (
-              <p>אין חומרים זמינים כרגע</p>
+              <p>{t('materials.none')}</p>
             )}
           </div>
         </div>
 
         <div className="card">
-          <h2>הערות</h2>
-          <ul style={{ marginTop: '1rem', paddingRight: '1.5rem' }}>
-            <li>ניתן להוריד את החומרים למחשב שלך</li>
-            <li>ניתן להדפיס את החומרים ישירות מהדפדפן</li>
-            <li>החומרים זמינים לך בכל עת במהלך הקורס</li>
-            <li>מומלץ לשמור את החומרים למקרה שתרצה לחזור עליהם</li>
+          <h2>{t('materials.notes')}</h2>
+          <ul style={{ marginTop: '1rem', paddingInlineStart: '1.5rem' }}>
+            <li>{t('materials.note1')}</li>
+            <li>{t('materials.note2')}</li>
+            <li>{t('materials.note3')}</li>
+            <li>{t('materials.note4')}</li>
           </ul>
         </div>
       </div>
     </div>
   );
 }
-

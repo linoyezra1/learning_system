@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getInternalApiUrl } from '@/lib/api';
+import { getInternalApiUrl, proxyHeaders } from '@/lib/api';
 
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get('authorization');
@@ -18,9 +18,7 @@ export async function GET(request: NextRequest) {
 
     const response = await fetch(`${API_URL}/api/progress/my-progress/detailed`, {
       method: 'GET',
-      headers: {
-        'Authorization': authHeader,
-      },
+      headers: proxyHeaders(request),
       signal: controller.signal,
     });
 

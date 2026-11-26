@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../config/database');
 const { authenticateToken } = require('../middleware/auth');
+const { getLocale, localizeSlide } = require('../utils/locale');
 
 const router = express.Router();
 
@@ -9,6 +10,7 @@ const COURSE_ID = 1; // Matches add-full-content and progress routes
 // Get slides by module
 router.get('/module/:moduleId', authenticateToken, (req, res) => {
   const { moduleId } = req.params;
+  const locale = getLocale(req);
 
   db.all(
     'SELECT * FROM slides WHERE module_id = ? ORDER BY order_index ASC',
@@ -17,7 +19,8 @@ router.get('/module/:moduleId', authenticateToken, (req, res) => {
       if (err) {
         return res.status(500).json({ error: 'שגיאה בטעינת השקפים' });
       }
-      res.json(Array.isArray(slides) ? slides : []);
+      const list = Array.isArray(slides) ? slides.map((s) => localizeSlide(s, locale)) : [];
+      res.json(list);
     }
   );
 });
@@ -25,6 +28,7 @@ router.get('/module/:moduleId', authenticateToken, (req, res) => {
 // Get single slide
 router.get('/:slideId', authenticateToken, (req, res) => {
   const { slideId } = req.params;
+  const locale = getLocale(req);
 
   db.get(
     'SELECT * FROM slides WHERE id = ?',
@@ -36,7 +40,7 @@ router.get('/:slideId', authenticateToken, (req, res) => {
       if (!slide) {
         return res.status(404).json({ error: 'שקף לא נמצא' });
       }
-      res.json(slide);
+      res.json(localizeSlide(slide, locale));
     }
   );
 });

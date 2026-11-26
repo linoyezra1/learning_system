@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import Providers from '@/components/Providers'
 
 export const metadata: Metadata = {
-  title: 'מערכת הלמידה המתוקשבת',
-  description: 'התחברות למערכת הלמידה המתוקשבת',
+  title: 'Ezra Ve-Refuah | E-Learning System',
+  description: 'First aid and emergency care e-learning platform',
 }
 
 export const viewport: Viewport = {
@@ -19,8 +20,10 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="he" dir="rtl">
-      <body>{children}</body>
+    <html lang="he" dir="rtl" suppressHydrationWarning>
+      <body suppressHydrationWarning>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   )
 }

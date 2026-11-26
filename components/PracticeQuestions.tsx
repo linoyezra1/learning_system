@@ -1,18 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useLanguage, pickLocalized } from '@/lib/i18n/LanguageContext';
+import { localeHeaders } from '@/lib/i18n/localeHeader';
 
 const HEBREW_KEYS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
+const ENGLISH_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 type ShuffledQuestion = {
   id: number;
   question: string;
   explanation?: string;
-  /** Display options with fresh א/ב/ג/ד labels after shuffle */
   options: Record<string, string>;
-  /** Maps display key (א) → original DB key (might also be א, or ב, etc.) */
   displayToOriginal: Record<string, string>;
-  /** Maps original DB key → display key */
   originalToDisplay: Record<string, string>;
 };
 
@@ -25,17 +25,23 @@ function shuffleArray<T>(arr: T[]): T[] {
   return a;
 }
 
-/** Shuffle option texts and re-label as א, ב, ג… so the correct answer is not always א. */
-function shuffleQuestionOptions(raw: any): ShuffledQuestion | null {
+function shuffleQuestionOptions(raw: any, locale: 'he' | 'en'): ShuffledQuestion | null {
   if (!raw || raw.id == null) return null;
 
   let options: Record<string, string> = {};
   try {
-    options =
-      typeof raw.options === 'string' ? JSON.parse(raw.options) : raw.options || {};
+    const rawOpts =
+      locale === 'en' && raw.options_en
+        ? raw.options_en
+        : raw.options;
+    options = typeof rawOpts === 'string' ? JSON.parse(rawOpts) : rawOpts || {};
   } catch {
     options = {};
   }
+
+  const keys = locale === 'en' ? ENGLISH_KEYS : HEBREW_KEYS;
+  const questionText = pickLocalized(locale, raw.question, raw.question_en);
+  const explanation = pickLocalized(locale, raw.explanation, raw.explanation_en);
 
   const entries = Object.entries(options).filter(
     ([, value]) => value != null && String(value).trim() !== ''
@@ -43,8 +49,8 @@ function shuffleQuestionOptions(raw: any): ShuffledQuestion | null {
   if (entries.length === 0) {
     return {
       id: raw.id,
-      question: raw.question,
-      explanation: raw.explanation,
+      question: questionText,
+      explanation,
       options: {},
       displayToOriginal: {},
       originalToDisplay: {},
@@ -57,7 +63,7 @@ function shuffleQuestionOptions(raw: any): ShuffledQuestion | null {
   const originalToDisplay: Record<string, string> = {};
 
   shuffled.forEach(([originalKey, value], index) => {
-    const displayKey = HEBREW_KEYS[index] || String(index + 1);
+    const displayKey = keys[index] || String(index + 1);
     displayOptions[displayKey] = String(value);
     displayToOriginal[displayKey] = originalKey;
     originalToDisplay[originalKey] = displayKey;
@@ -65,8 +71,8 @@ function shuffleQuestionOptions(raw: any): ShuffledQuestion | null {
 
   return {
     id: raw.id,
-    question: raw.question,
-    explanation: raw.explanation,
+    question: questionText,
+    explanation,
     options: displayOptions,
     displayToOriginal,
     originalToDisplay,
@@ -74,6 +80,7 @@ function shuffleQuestionOptions(raw: any): ShuffledQuestion | null {
 }
 
 export default function PracticeQuestions({ slideId }: { slideId: number }) {
+  const { t, locale } = useLanguage();
   const [questions, setQuestions] = useState<ShuffledQuestion[]>([]);
   const [answers, setAnswers] = useState<{ [key: number]: string }>({});
   const [results, setResults] = useState<{ [key: number]: any }>({});
@@ -86,13 +93,13 @@ export default function PracticeQuestions({ slideId }: { slideId: number }) {
     setResults({});
 
     fetch(`/api/questions?slideId=${slideId}`, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${token}`, ...localeHeaders(locale) },
     })
       .then((res) => res.json())
       .then((data) => {
         const list = Array.isArray(data) ? data : [];
         const shuffled = list
-          .map(shuffleQuestionOptions)
+          .map((q) => shuffleQuestionOptions(q, locale))
           .filter((q): q is ShuffledQuestion => q != null);
         setQuestions(shuffled);
         setLoading(false);
@@ -101,7 +108,7 @@ export default function PracticeQuestions({ slideId }: { slideId: number }) {
         setQuestions([]);
         setLoading(false);
       });
-  }, [slideId]);
+  }, [slideId, locale]);
 
   const handleAnswer = async (question: ShuffledQuestion, displayKey: string) => {
     const originalKey = question.displayToOriginal[displayKey] || displayKey;
@@ -113,6 +120,7 @@ export default function PracticeQuestions({ slideId }: { slideId: number }) {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
+        ...localeHeaders(locale),
       },
       body: JSON.stringify({ answer: originalKey }),
     });
@@ -127,6 +135,7 @@ export default function PracticeQuestions({ slideId }: { slideId: number }) {
       [question.id]: {
         ...data,
         correctAnswer: displayCorrect,
+        explanation: data.explanation || question.explanation,
       },
     }));
 
@@ -137,20 +146,20 @@ export default function PracticeQuestions({ slideId }: { slideId: number }) {
   };
 
   if (loading) {
-    return <div className="loading">טוען שאלות...</div>;
+    return <div className="loading">{t('quiz.loading')}</div>;
   }
 
   if (questions.length === 0) {
     return (
       <div className="card">
-        <p>אין שאלות תרגול לשקף זה</p>
+        <p>{t('quiz.noQuestions')}</p>
       </div>
     );
   }
 
   return (
     <div className="card">
-      <h3>שאלות תרגול עצמי</h3>
+      <h3>{t('quiz.title')}</h3>
       <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         {questions.map((question) => {
           const answer = answers[question.id];
@@ -198,14 +207,14 @@ export default function PracticeQuestions({ slideId }: { slideId: number }) {
                 <div id={`quiz-feedback-${question.id}`} className="quiz-feedback">
                   {result.correct ? (
                     <div className="success">
-                      ✓ תשובה נכונה!
+                      {t('quiz.correct')}
                       {result.explanation && (
                         <div style={{ marginTop: '0.5rem' }}>{result.explanation}</div>
                       )}
                     </div>
                   ) : (
                     <div className="error">
-                      ✗ תשובה שגויה. התשובה הנכונה היא: {result.correctAnswer}
+                      {t('quiz.incorrect', { answer: result.correctAnswer })}
                       {result.explanation && (
                         <div style={{ marginTop: '0.5rem' }}>{result.explanation}</div>
                       )}

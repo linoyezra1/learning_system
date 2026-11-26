@@ -68,6 +68,8 @@ async function initializeDatabase() {
         id SERIAL PRIMARY KEY,
         title VARCHAR(500) NOT NULL,
         description TEXT,
+        title_en VARCHAR(500),
+        description_en TEXT,
         created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       )
     `);
@@ -79,6 +81,7 @@ async function initializeDatabase() {
         id SERIAL PRIMARY KEY,
         course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
         title VARCHAR(500) NOT NULL,
+        title_en VARCHAR(500),
         order_index INTEGER DEFAULT 0
       )
     `);
@@ -91,6 +94,8 @@ async function initializeDatabase() {
         module_id INTEGER NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
         title VARCHAR(500) NOT NULL,
         content TEXT,
+        title_en VARCHAR(500),
+        content_en TEXT,
         min_reading_time INTEGER DEFAULT 0,
         order_index INTEGER DEFAULT 0
       )
@@ -135,10 +140,24 @@ async function initializeDatabase() {
         question TEXT NOT NULL,
         options TEXT,
         correct_answer VARCHAR(255),
-        explanation TEXT
+        explanation TEXT,
+        question_en TEXT,
+        options_en TEXT,
+        explanation_en TEXT
       )
     `);
     console.log('[init] Table practice_questions OK');
+
+    console.log('[init] Adding i18n EN columns if missing...');
+    await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS title_en VARCHAR(500)').catch(() => {});
+    await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS description_en TEXT').catch(() => {});
+    await pool.query('ALTER TABLE modules ADD COLUMN IF NOT EXISTS title_en VARCHAR(500)').catch(() => {});
+    await pool.query('ALTER TABLE slides ADD COLUMN IF NOT EXISTS title_en VARCHAR(500)').catch(() => {});
+    await pool.query('ALTER TABLE slides ADD COLUMN IF NOT EXISTS content_en TEXT').catch(() => {});
+    await pool.query('ALTER TABLE practice_questions ADD COLUMN IF NOT EXISTS question_en TEXT').catch(() => {});
+    await pool.query('ALTER TABLE practice_questions ADD COLUMN IF NOT EXISTS options_en TEXT').catch(() => {});
+    await pool.query('ALTER TABLE practice_questions ADD COLUMN IF NOT EXISTS explanation_en TEXT').catch(() => {});
+    console.log('[init] i18n EN columns OK');
 
     console.log('[init] Creating table: student_questions...');
     await pool.query(`

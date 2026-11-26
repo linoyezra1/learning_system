@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getInternalApiUrl } from '@/lib/api';
+import { getInternalApiUrl, proxyHeaders } from '@/lib/api';
 
 export async function POST(
   request: NextRequest,
@@ -19,7 +19,7 @@ export async function POST(
     const response = await fetch(`${API_URL}/api/questions/${params.questionId}/answer`, {
       method: 'POST',
       headers: {
-        'Authorization': authHeader,
+        ...proxyHeaders(request),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),

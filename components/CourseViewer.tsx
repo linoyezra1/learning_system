@@ -3,9 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SlideViewer from './SlideViewer';
+import { useLanguage, pickLocalized } from '@/lib/i18n/LanguageContext';
+import { localeHeaders } from '@/lib/i18n/localeHeader';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function CourseViewer({ course }: { course: any }) {
   const router = useRouter();
+  const { t, locale } = useLanguage();
   const [selectedModule, setSelectedModule] = useState<any>(null);
   const [slides, setSlides] = useState<any[]>([]);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
@@ -19,12 +23,12 @@ export default function CourseViewer({ course }: { course: any }) {
     } else {
       setLoading(false);
     }
-  }, [course]);
+  }, [course, locale]);
 
   const loadSlides = async (moduleId: number) => {
     const token = localStorage.getItem('token');
     const response = await fetch(`/api/slides/module/${moduleId}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}`, ...localeHeaders(locale) },
     });
     const data = await response.json();
     setSlides(Array.isArray(data) ? data : []);
@@ -60,14 +64,19 @@ export default function CourseViewer({ course }: { course: any }) {
         const nextModule = course.modules[currentModuleIndex + 1];
         handleModuleChange(nextModule);
       } else {
-        alert('סיימת את כל הקורס! כל הכבוד!');
+        alert(t('course.finishedCourse'));
         router.push('/dashboard');
       }
     }
   };
 
+  const courseTitle = pickLocalized(locale, course.title, course.title_en);
+  const moduleTitle = selectedModule
+    ? pickLocalized(locale, selectedModule.title, selectedModule.title_en)
+    : '';
+
   if (loading) {
-    return <div className="loading">טוען שקפים...</div>;
+    return <div className="loading">{t('course.loadingSlides')}</div>;
   }
 
   if (slides.length === 0) {
@@ -75,7 +84,7 @@ export default function CourseViewer({ course }: { course: any }) {
       <div className="app-shell">
         <div className="container" style={{ padding: '2rem 0' }}>
           <div className="card">
-            <h2>אין שקפים בנושא זה</h2>
+            <h2>{t('course.noSlidesInTopic')}</h2>
           </div>
         </div>
       </div>
@@ -84,10 +93,11 @@ export default function CourseViewer({ course }: { course: any }) {
 
   const syllabus = (
     <>
-      <h3 style={{ marginBottom: '0.75rem' }}>נושאי הקורס</h3>
+      <h3 style={{ marginBottom: '0.75rem' }}>{t('course.courseTopics')}</h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
         {course.modules.map((module: any, index: number) => {
           const active = selectedModule?.id === module.id;
+          const title = pickLocalized(locale, module.title, module.title_en);
           return (
             <button
               key={module.id}
@@ -95,9 +105,9 @@ export default function CourseViewer({ course }: { course: any }) {
               onClick={() => handleModuleChange(module)}
               className={`syllabus-row ${active ? 'active' : ''}`}
             >
-              <span>{module.title}</span>
+              <span>{title}</span>
               <span className="syllabus-status">
-                {active ? 'בתהליך' : index === 0 ? 'זמין' : 'נושא'}
+                {active ? t('course.inProgress') : index === 0 ? t('course.available') : t('course.topic')}
               </span>
             </button>
           );
@@ -114,19 +124,20 @@ export default function CourseViewer({ course }: { course: any }) {
             <button
               type="button"
               className="icon-btn"
-              aria-label="נושאי הקורס"
+              aria-label={t('course.courseTopics')}
               onClick={() => setDrawerOpen(true)}
             >
               ☰
             </button>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>מערכת הלמידה</div>
-              <h1>{course.title}</h1>
+              <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{t('course.learningSystem')}</div>
+              <h1>{courseTitle}</h1>
             </div>
           </div>
           <div className="header-actions">
+            <LanguageSwitcher compact />
             <button onClick={() => router.push('/dashboard')} className="btn btn-secondary">
-              חזרה
+              {t('common.back')}
             </button>
           </div>
         </div>
@@ -141,9 +152,7 @@ export default function CourseViewer({ course }: { course: any }) {
 
       <div className="container" style={{ padding: '1rem 0' }}>
         <div className="course-layout">
-          <aside className="syllabus-panel syllabus-desktop">
-            {syllabus}
-          </aside>
+          <aside className="syllabus-panel syllabus-desktop">{syllabus}</aside>
 
           <div className="slide-stage">
             {slides[currentSlideIndex] && (
@@ -151,7 +160,7 @@ export default function CourseViewer({ course }: { course: any }) {
                 slide={slides[currentSlideIndex]}
                 slideIndex={currentSlideIndex}
                 totalSlides={slides.length}
-                moduleTitle={selectedModule?.title}
+                moduleTitle={moduleTitle}
                 onComplete={handleSlideComplete}
                 canGoNext={currentSlideIndex < slides.length - 1}
                 onPrevious={goPrevious}

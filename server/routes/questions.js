@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../config/database');
 const { authenticateToken, requireRole } = require('../middleware/auth');
+const { getLocale, localizeQuestion, pick } = require('../utils/locale');
 
 const router = express.Router();
 
@@ -11,6 +12,7 @@ function isTableMissingError(err) {
 // Get practice questions for a module or slide
 router.get('/', authenticateToken, (req, res) => {
   const { moduleId, slideId } = req.query;
+  const locale = getLocale(req);
 
   let query = 'SELECT * FROM practice_questions WHERE 1=1';
   const params = [];
@@ -32,7 +34,10 @@ router.get('/', authenticateToken, (req, res) => {
       if (isTableMissingError(err)) return res.json([]);
       return res.status(500).json({ error: 'שגיאה בטעינת השאלות' });
     }
-    res.json(Array.isArray(questions) ? questions : []);
+    const list = Array.isArray(questions)
+      ? questions.map((q) => localizeQuestion(q, locale))
+      : [];
+    res.json(list);
   });
 });
 
@@ -41,6 +46,7 @@ router.post('/:questionId/answer', authenticateToken, (req, res) => {
   const { questionId } = req.params;
   const { answer } = req.body;
   const userId = req.user.id;
+  const locale = getLocale(req);
 
   if (!answer) {
     return res.status(400).json({ error: 'נא לבחור תשובה' });
@@ -64,7 +70,7 @@ router.post('/:questionId/answer', authenticateToken, (req, res) => {
         res.json({
           correct: isCorrect,
           correctAnswer: question.correct_answer,
-          explanation: question.explanation
+          explanation: pick(locale, question.explanation, question.explanation_en)
         });
       }
     );
@@ -100,11 +106,15 @@ router.post('/ask', authenticateToken, (req, res) => {
 router.get('/my-questions', authenticateToken, (req, res) => {
   const userId = req.user.id;
 
+  const locale = getLocale(req);
+
   db.all(
     `SELECT 
       sq.*,
       s.title as slide_title,
-      m.title as module_title
+      s.title_en as slide_title_en,
+      m.title as module_title,
+      m.title_en as module_title_en
     FROM student_questions sq
     LEFT JOIN slides s ON sq.slide_id = s.id
     LEFT JOIN modules m ON s.module_id = m.id
@@ -116,7 +126,14 @@ router.get('/my-questions', authenticateToken, (req, res) => {
         if (isTableMissingError(err)) return res.json([]);
         return res.status(500).json({ error: 'שגיאה בטעינת השאלות' });
       }
-      res.json(Array.isArray(questions) ? questions : []);
+      const list = Array.isArray(questions)
+        ? questions.map((q) => ({
+            ...q,
+            slide_title: pick(locale, q.slide_title, q.slide_title_en),
+            module_title: pick(locale, q.module_title, q.module_title_en),
+          }))
+        : [];
+      res.json(list);
     }
   );
 });
@@ -125,12 +142,16 @@ router.get('/my-questions', authenticateToken, (req, res) => {
 router.get('/all-questions', authenticateToken, requireRole(['instructor', 'admin']), (req, res) => {
   const { status } = req.query;
 
+  const locale = getLocale(req);
+
   let query = `SELECT 
     sq.*,
     u.full_name as student_name,
     u.username,
     s.title as slide_title,
-    m.title as module_title
+    s.title_en as slide_title_en,
+    m.title as module_title,
+    m.title_en as module_title_en
   FROM student_questions sq
   JOIN users u ON sq.user_id = u.id
   LEFT JOIN slides s ON sq.slide_id = s.id
@@ -155,7 +176,14 @@ router.get('/all-questions', authenticateToken, requireRole(['instructor', 'admi
       console.error('all-questions error:', err);
       return res.json([]);
     }
-    res.json(Array.isArray(questions) ? questions : []);
+    const list = Array.isArray(questions)
+      ? questions.map((q) => ({
+          ...q,
+          slide_title: pick(locale, q.slide_title, q.slide_title_en),
+          module_title: pick(locale, q.module_title, q.module_title_en),
+        }))
+      : [];
+    res.json(list);
   });
 });
 
