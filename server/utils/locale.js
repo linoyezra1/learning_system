@@ -1,5 +1,7 @@
 /**
- * Locale helpers for bilingual course content (HE primary, EN optional with fallback).
+ * Locale helpers for bilingual course content (HE primary + EN columns).
+ * Prefer returning RAW rows to the client; the React app picks fields via pickLocalized().
+ * These helpers remain available for server-side rendering (e.g. PDF reports).
  */
 
 function getLocale(req) {
@@ -19,8 +21,11 @@ function pick(locale, heValue, enValue) {
 
 function localizeCourse(row, locale) {
   if (!row) return row;
+  // Preserve HE originals; expose localized convenience fields for clients that need them
   return {
     ...row,
+    title_he: row.title,
+    description_he: row.description,
     title: pick(locale, row.title, row.title_en),
     description: pick(locale, row.description, row.description_en),
   };
@@ -30,6 +35,7 @@ function localizeModule(row, locale) {
   if (!row) return row;
   return {
     ...row,
+    title_he: row.title,
     title: pick(locale, row.title, row.title_en),
   };
 }
@@ -38,6 +44,8 @@ function localizeSlide(row, locale) {
   if (!row) return row;
   return {
     ...row,
+    title_he: row.title,
+    content_he: row.content,
     title: pick(locale, row.title, row.title_en),
     content: pick(locale, row.content, row.content_en),
   };
@@ -51,6 +59,9 @@ function localizeQuestion(row, locale) {
   }
   return {
     ...row,
+    question_he: row.question,
+    options_he: row.options,
+    explanation_he: row.explanation,
     question: pick(locale, row.question, row.question_en),
     options,
     explanation: pick(locale, row.explanation, row.explanation_en),

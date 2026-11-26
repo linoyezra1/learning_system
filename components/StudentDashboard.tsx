@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useLanguage, pickLocalized } from '@/lib/i18n/LanguageContext';
 import { localeHeaders } from '@/lib/i18n/localeHeader';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
@@ -137,7 +137,13 @@ export default function StudentDashboard({ user }: { user: any }) {
                         marginBottom: '0.5rem',
                       }}
                     >
-                      <h3>{module.module_title}</h3>
+                      <h3>
+                        {pickLocalized(
+                          locale,
+                          module.module_title_he || module.module_title,
+                          module.module_title_en
+                        )}
+                      </h3>
                       <span style={{ fontWeight: 'bold', color: 'var(--brand-deep)' }}>
                         {moduleCompletion}%
                       </span>

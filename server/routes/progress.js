@@ -94,6 +94,7 @@ router.get('/my-progress/detailed', authenticateToken, (req, res) => {
       const list = Array.isArray(modules)
         ? modules.map((m) => ({
             ...m,
+            module_title_he: m.module_title,
             module_title: pick(locale, m.module_title, m.module_title_en),
           }))
         : [];

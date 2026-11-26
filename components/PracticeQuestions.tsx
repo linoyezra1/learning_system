@@ -33,15 +33,15 @@ function shuffleQuestionOptions(raw: any, locale: 'he' | 'en'): ShuffledQuestion
     const rawOpts =
       locale === 'en' && raw.options_en
         ? raw.options_en
-        : raw.options;
+        : raw.options_he || raw.options;
     options = typeof rawOpts === 'string' ? JSON.parse(rawOpts) : rawOpts || {};
   } catch {
     options = {};
   }
 
   const keys = locale === 'en' ? ENGLISH_KEYS : HEBREW_KEYS;
-  const questionText = pickLocalized(locale, raw.question, raw.question_en);
-  const explanation = pickLocalized(locale, raw.explanation, raw.explanation_en);
+  const questionText = pickLocalized(locale, raw.question_he || raw.question, raw.question_en);
+  const explanation = pickLocalized(locale, raw.explanation_he || raw.explanation, raw.explanation_en);
 
   const entries = Object.entries(options).filter(
     ([, value]) => value != null && String(value).trim() !== ''

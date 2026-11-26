@@ -209,6 +209,26 @@ async function initializeDatabase() {
     );
     console.log('[init] Admin user OK');
 
+    // Seed / refresh English translations for course content (modules, slides, questions)
+    try {
+      console.log('[init] Seeding English course content...');
+      const { seedI18nEn } = require('./scripts/seed-i18n-en-core');
+      const summary = await seedI18nEn(pool);
+      console.log(
+        `[init] EN seed OK — modules ${summary.moduleUpdated}/${summary.moduleTotal}, ` +
+          `slides ${summary.slideUpdated}/${summary.slideTotal}, ` +
+          `questions ${summary.questionUpdated}/${summary.questionTotal}`
+      );
+      if (summary.unmatchedSlides?.length) {
+        console.warn('[init] Unmatched HE slides (no EN):', summary.unmatchedSlides);
+      }
+      if (summary.unmatchedQuestions?.length) {
+        console.warn('[init] Unmatched HE questions (no EN):', summary.unmatchedQuestions);
+      }
+    } catch (seedErr) {
+      console.warn('[init] EN content seed skipped/failed:', seedErr.message || seedErr);
+    }
+
     console.log('--- Database Initialization Finished ---');
   } catch (err) {
     console.error('❌ Database initialization failed:', err.message || err);
