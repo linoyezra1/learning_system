@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useLanguage, pickLocalized } from '@/lib/i18n/LanguageContext';
+import { useLanguage, pickLocalized, type Locale } from '@/lib/i18n/LanguageContext';
 import { localeHeaders } from '@/lib/i18n/localeHeader';
 
 const HEBREW_KEYS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 const ENGLISH_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const RUSSIAN_KEYS = ['А', 'Б', 'В', 'Г', 'Д', 'Е'];
 
 type ShuffledQuestion = {
   id: number;
@@ -25,7 +26,13 @@ function shuffleArray<T>(arr: T[]): T[] {
   return a;
 }
 
-function shuffleQuestionOptions(raw: any, locale: 'he' | 'en'): ShuffledQuestion | null {
+function optionKeysFor(locale: Locale) {
+  if (locale === 'en') return ENGLISH_KEYS;
+  if (locale === 'ru') return RUSSIAN_KEYS;
+  return HEBREW_KEYS;
+}
+
+function shuffleQuestionOptions(raw: any, locale: Locale): ShuffledQuestion | null {
   if (!raw || raw.id == null) return null;
 
   let options: Record<string, string> = {};
@@ -33,15 +40,27 @@ function shuffleQuestionOptions(raw: any, locale: 'he' | 'en'): ShuffledQuestion
     const rawOpts =
       locale === 'en' && raw.options_en
         ? raw.options_en
-        : raw.options_he || raw.options;
+        : locale === 'ru' && raw.options_ru
+          ? raw.options_ru
+          : raw.options_he || raw.options;
     options = typeof rawOpts === 'string' ? JSON.parse(rawOpts) : rawOpts || {};
   } catch {
     options = {};
   }
 
-  const keys = locale === 'en' ? ENGLISH_KEYS : HEBREW_KEYS;
-  const questionText = pickLocalized(locale, raw.question_he || raw.question, raw.question_en);
-  const explanation = pickLocalized(locale, raw.explanation_he || raw.explanation, raw.explanation_en);
+  const keys = optionKeysFor(locale);
+  const questionText = pickLocalized(
+    locale,
+    raw.question_he || raw.question,
+    raw.question_en,
+    raw.question_ru
+  );
+  const explanation = pickLocalized(
+    locale,
+    raw.explanation_he || raw.explanation,
+    raw.explanation_en,
+    raw.explanation_ru
+  );
 
   const entries = Object.entries(options).filter(
     ([, value]) => value != null && String(value).trim() !== ''

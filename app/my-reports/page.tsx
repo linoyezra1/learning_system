@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getApiUrl } from '@/lib/api';
-import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useLanguage, dateLocaleFor } from '@/lib/i18n/LanguageContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function MyReportsPage() {
@@ -12,7 +12,7 @@ export default function MyReportsPage() {
   const [user, setUser] = useState<any>(null);
   const [reports, setReports] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const dateLocale = locale === 'en' ? 'en-US' : 'he-IL';
+  const dateLocale = dateLocaleFor(locale);
 
   useEffect(() => {
     const token = localStorage.getItem('token');

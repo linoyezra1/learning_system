@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function Login() {
   const router = useRouter();
@@ -47,11 +46,8 @@ export default function Login() {
   };
 
   return (
-    <div className="card" style={{ maxWidth: '400px', width: '90%', position: 'relative' }}>
-      <div style={{ position: 'absolute', top: '1rem', insetInlineEnd: '1rem' }}>
-        <LanguageSwitcher compact />
-      </div>
-      <h1 style={{ textAlign: 'center', marginBottom: '2rem', paddingInlineEnd: '4rem' }}>
+    <div className="card" style={{ maxWidth: '400px', width: '90%' }}>
+      <h1 style={{ textAlign: 'center', marginBottom: '2rem' }}>
         {t('login.title')}
       </h1>
 

@@ -141,7 +141,8 @@ export default function StudentDashboard({ user }: { user: any }) {
                         {pickLocalized(
                           locale,
                           module.module_title_he || module.module_title,
-                          module.module_title_en
+                          module.module_title_en,
+                          module.module_title_ru
                         )}
                       </h3>
                       <span style={{ fontWeight: 'bold', color: 'var(--brand-deep)' }}>

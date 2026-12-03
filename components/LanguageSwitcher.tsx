@@ -1,65 +1,55 @@
 'use client';
 
-import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useLanguage, type Locale } from '@/lib/i18n/LanguageContext';
+
+const OPTIONS: { value: Locale; labelKey: string }[] = [
+  { value: 'he', labelKey: 'common.hebrew' },
+  { value: 'en', labelKey: 'common.english' },
+  { value: 'ru', labelKey: 'common.russian' },
+];
 
 export default function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   const { locale, setLocale, t } = useLanguage();
 
   return (
-    <div
+    <label
       className="lang-switcher"
-      role="group"
-      aria-label={t('common.language')}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: '0.25rem',
+        gap: '0.35rem',
         border: '2px solid var(--border-color)',
         borderRadius: '10px',
-        padding: '0.15rem',
+        padding: compact ? '0.15rem 0.35rem' : '0.25rem 0.5rem',
         background: 'white',
+        minHeight: compact ? 36 : 40,
       }}
     >
-      <button
-        type="button"
-        onClick={() => setLocale('he')}
-        aria-pressed={locale === 'he'}
-        className="lang-btn"
+      <span aria-hidden="true" style={{ fontSize: '0.95rem', lineHeight: 1 }}>
+        🌐
+      </span>
+      <select
+        aria-label={t('common.language')}
+        value={locale}
+        onChange={(e) => setLocale(e.target.value as Locale)}
         style={{
-          minHeight: compact ? 36 : 40,
-          minWidth: compact ? 40 : 48,
-          padding: compact ? '0.25rem 0.5rem' : '0.35rem 0.65rem',
-          borderRadius: 8,
           border: 'none',
+          background: 'transparent',
+          color: 'var(--brand-deep)',
           fontWeight: 700,
-          fontSize: '0.85rem',
+          fontSize: compact ? '0.85rem' : '0.9rem',
           cursor: 'pointer',
-          background: locale === 'he' ? 'var(--brand-deep)' : 'transparent',
-          color: locale === 'he' ? 'white' : 'var(--brand-deep)',
+          outline: 'none',
+          minHeight: compact ? 28 : 32,
+          paddingInlineEnd: '0.15rem',
         }}
       >
-        עב
-      </button>
-      <button
-        type="button"
-        onClick={() => setLocale('en')}
-        aria-pressed={locale === 'en'}
-        className="lang-btn"
-        style={{
-          minHeight: compact ? 36 : 40,
-          minWidth: compact ? 40 : 48,
-          padding: compact ? '0.25rem 0.5rem' : '0.35rem 0.65rem',
-          borderRadius: 8,
-          border: 'none',
-          fontWeight: 700,
-          fontSize: '0.85rem',
-          cursor: 'pointer',
-          background: locale === 'en' ? 'var(--brand-deep)' : 'transparent',
-          color: locale === 'en' ? 'white' : 'var(--brand-deep)',
-        }}
-      >
-        EN
-      </button>
-    </div>
+        {OPTIONS.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {t(opt.labelKey)}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

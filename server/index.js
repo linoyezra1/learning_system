@@ -148,16 +148,24 @@ async function initializeDatabase() {
     `);
     console.log('[init] Table practice_questions OK');
 
-    console.log('[init] Adding i18n EN columns if missing...');
+    console.log('[init] Adding i18n EN/RU columns if missing...');
     await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS title_en VARCHAR(500)').catch(() => {});
     await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS description_en TEXT').catch(() => {});
+    await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS title_ru VARCHAR(500)').catch(() => {});
+    await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS description_ru TEXT').catch(() => {});
     await pool.query('ALTER TABLE modules ADD COLUMN IF NOT EXISTS title_en VARCHAR(500)').catch(() => {});
+    await pool.query('ALTER TABLE modules ADD COLUMN IF NOT EXISTS title_ru VARCHAR(500)').catch(() => {});
     await pool.query('ALTER TABLE slides ADD COLUMN IF NOT EXISTS title_en VARCHAR(500)').catch(() => {});
     await pool.query('ALTER TABLE slides ADD COLUMN IF NOT EXISTS content_en TEXT').catch(() => {});
+    await pool.query('ALTER TABLE slides ADD COLUMN IF NOT EXISTS title_ru VARCHAR(500)').catch(() => {});
+    await pool.query('ALTER TABLE slides ADD COLUMN IF NOT EXISTS content_ru TEXT').catch(() => {});
     await pool.query('ALTER TABLE practice_questions ADD COLUMN IF NOT EXISTS question_en TEXT').catch(() => {});
     await pool.query('ALTER TABLE practice_questions ADD COLUMN IF NOT EXISTS options_en TEXT').catch(() => {});
     await pool.query('ALTER TABLE practice_questions ADD COLUMN IF NOT EXISTS explanation_en TEXT').catch(() => {});
-    console.log('[init] i18n EN columns OK');
+    await pool.query('ALTER TABLE practice_questions ADD COLUMN IF NOT EXISTS question_ru TEXT').catch(() => {});
+    await pool.query('ALTER TABLE practice_questions ADD COLUMN IF NOT EXISTS options_ru TEXT').catch(() => {});
+    await pool.query('ALTER TABLE practice_questions ADD COLUMN IF NOT EXISTS explanation_ru TEXT').catch(() => {});
+    console.log('[init] i18n EN/RU columns OK');
 
     console.log('[init] Creating table: student_questions...');
     await pool.query(`
@@ -209,7 +217,7 @@ async function initializeDatabase() {
     );
     console.log('[init] Admin user OK');
 
-    // Seed / refresh English translations for course content (modules, slides, questions)
+    // Seed / refresh EN + RU translations for course content
     try {
       console.log('[init] Seeding English course content...');
       const { seedI18nEn } = require('./scripts/seed-i18n-en-core');
@@ -219,14 +227,24 @@ async function initializeDatabase() {
           `slides ${summary.slideUpdated}/${summary.slideTotal}, ` +
           `questions ${summary.questionUpdated}/${summary.questionTotal}`
       );
-      if (summary.unmatchedSlides?.length) {
-        console.warn('[init] Unmatched HE slides (no EN):', summary.unmatchedSlides);
-      }
-      if (summary.unmatchedQuestions?.length) {
-        console.warn('[init] Unmatched HE questions (no EN):', summary.unmatchedQuestions);
-      }
     } catch (seedErr) {
       console.warn('[init] EN content seed skipped/failed:', seedErr.message || seedErr);
+    }
+
+    try {
+      console.log('[init] Seeding Russian course content...');
+      const { seedI18nRu } = require('./scripts/seed-i18n-ru-core');
+      const summaryRu = await seedI18nRu(pool);
+      console.log(
+        `[init] RU seed OK — modules ${summaryRu.moduleUpdated}/${summaryRu.moduleTotal}, ` +
+          `slides ${summaryRu.slideUpdated}/${summaryRu.slideTotal}, ` +
+          `questions ${summaryRu.questionUpdated}/${summaryRu.questionTotal}`
+      );
+      if (summaryRu.unmatchedSlides?.length) {
+        console.warn('[init] Unmatched HE slides (no RU):', summaryRu.unmatchedSlides);
+      }
+    } catch (seedErr) {
+      console.warn('[init] RU content seed skipped/failed:', seedErr.message || seedErr);
     }
 
     console.log('--- Database Initialization Finished ---');

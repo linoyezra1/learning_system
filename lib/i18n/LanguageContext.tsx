@@ -11,12 +11,15 @@ import {
 } from 'react';
 import he from '@/locales/he.json';
 import en from '@/locales/en.json';
+import ru from '@/locales/ru.json';
 
-export type Locale = 'he' | 'en';
+export type Locale = 'he' | 'en' | 'ru';
+
+export const LOCALES: Locale[] = ['he', 'en', 'ru'];
 
 type Messages = typeof he;
 
-const catalogs: Record<Locale, Messages> = { he, en };
+const catalogs: Record<Locale, Messages> = { he, en, ru };
 
 const STORAGE_KEY = 'lms_locale'; // keep in sync with lib/i18n/localeHeader.ts
 
@@ -24,7 +27,6 @@ type LanguageContextValue = {
   locale: Locale;
   dir: 'rtl' | 'ltr';
   setLocale: (locale: Locale) => void;
-  toggleLocale: () => void;
   t: (key: string, vars?: Record<string, string | number>) => string;
 };
 
@@ -47,14 +49,18 @@ function interpolate(template: string, vars?: Record<string, string | number>) {
   );
 }
 
+function isLocale(value: string | null | undefined): value is Locale {
+  return value === 'he' || value === 'en' || value === 'ru';
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>('he');
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY) as Locale | null;
-      if (saved === 'he' || saved === 'en') {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (isLocale(saved)) {
         setLocaleState(saved);
       }
     } catch {
@@ -66,7 +72,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     const dir = locale === 'he' ? 'rtl' : 'ltr';
-    document.documentElement.lang = locale;
+    document.documentElement.lang = locale === 'he' ? 'he' : locale === 'ru' ? 'ru' : 'en';
     document.documentElement.dir = dir;
     document.body.dir = dir;
     try {
@@ -79,10 +85,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
-  }, []);
-
-  const toggleLocale = useCallback(() => {
-    setLocaleState((prev) => (prev === 'he' ? 'en' : 'he'));
   }, []);
 
   const t = useCallback(
@@ -100,10 +102,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       locale,
       dir: (locale === 'he' ? 'rtl' : 'ltr') as 'rtl' | 'ltr',
       setLocale,
-      toggleLocale,
       t,
     }),
-    [locale, setLocale, toggleLocale, t]
+    [locale, setLocale, t]
   );
 
   return (
@@ -119,14 +120,24 @@ export function useLanguage() {
   return ctx;
 }
 
-/** Localized field helper for API/DB content with EN columns + HE fallback */
+/** Localized field helper: HE primary, EN/RU optional with fallback to Hebrew */
 export function pickLocalized(
   locale: Locale,
   heValue: string | null | undefined,
-  enValue?: string | null | undefined
+  enValue?: string | null | undefined,
+  ruValue?: string | null | undefined
 ): string {
   if (locale === 'en' && enValue && String(enValue).trim()) {
     return String(enValue);
   }
+  if (locale === 'ru' && ruValue && String(ruValue).trim()) {
+    return String(ruValue);
+  }
   return heValue != null ? String(heValue) : '';
+}
+
+export function dateLocaleFor(locale: Locale): string {
+  if (locale === 'en') return 'en-US';
+  if (locale === 'ru') return 'ru-RU';
+  return 'he-IL';
 }

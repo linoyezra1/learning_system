@@ -128,8 +128,18 @@ export default function SlideViewer({
   const remainingTime = Math.max(0, minTime - timeSpent);
   const canAdvance = remainingTime === 0;
   const progressPct = totalSlides > 0 ? ((slideIndex + 1) / totalSlides) * 100 : 0;
-  const slideTitle = pickLocalized(locale, slide.title_he || slide.title, slide.title_en);
-  const slideContent = pickLocalized(locale, slide.content_he || slide.content, slide.content_en);
+  const slideTitle = pickLocalized(
+    locale,
+    slide.title_he || slide.title,
+    slide.title_en,
+    slide.title_ru
+  );
+  const slideContent = pickLocalized(
+    locale,
+    slide.content_he || slide.content,
+    slide.content_en,
+    slide.content_ru
+  );
 
   const navButtons = (
     <>

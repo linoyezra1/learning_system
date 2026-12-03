@@ -19,6 +19,7 @@
     "language": "Language",
     "hebrew": "עברית",
     "english": "English",
+    "russian": "Русский",
     "serverError": "Unable to connect to the server",
     "noResults": "No results found"
   },

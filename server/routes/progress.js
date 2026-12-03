@@ -37,7 +37,7 @@ router.get('/my-progress', authenticateToken, (req, res) => {
       const totalSlides = (countRow && countRow.total_slides) ? countRow.total_slides : 0;
 
       db.get(
-        `SELECT up.completed_slides, up.total_time_spent, c.title as course_title, c.title_en as course_title_en
+        `SELECT up.completed_slides, up.total_time_spent, c.title as course_title, c.title_en as course_title_en, c.title_ru as course_title_ru
          FROM user_progress up
          JOIN courses c ON up.course_id = c.id
          WHERE up.user_id = ? AND up.course_id = 1`,
@@ -57,7 +57,8 @@ router.get('/my-progress', authenticateToken, (req, res) => {
             course_title: pick(
               locale,
               (progress && progress.course_title) || 'הקורס שלי',
-              progress && progress.course_title_en
+              progress && progress.course_title_en,
+              progress && progress.course_title_ru
             )
           });
         }
@@ -76,6 +77,7 @@ router.get('/my-progress/detailed', authenticateToken, (req, res) => {
       m.id as module_id,
       m.title as module_title,
       m.title_en as module_title_en,
+      m.title_ru as module_title_ru,
       COUNT(DISTINCT s.id) as total_slides,
       COUNT(DISTINCT CASE WHEN sp.completed = true THEN sp.slide_id END) as completed_slides,
       SUM(sp.time_spent) as time_spent
@@ -83,7 +85,7 @@ router.get('/my-progress/detailed', authenticateToken, (req, res) => {
     LEFT JOIN slides s ON m.id = s.module_id
     LEFT JOIN slide_progress sp ON s.id = sp.slide_id AND sp.user_id = ?
     WHERE m.course_id = 1
-    GROUP BY m.id, m.title, m.title_en
+    GROUP BY m.id, m.title, m.title_en, m.title_ru
     ORDER BY m.order_index`,
     [userId],
     (err, modules) => {
@@ -95,7 +97,7 @@ router.get('/my-progress/detailed', authenticateToken, (req, res) => {
         ? modules.map((m) => ({
             ...m,
             module_title_he: m.module_title,
-            module_title: pick(locale, m.module_title, m.module_title_en),
+            module_title: pick(locale, m.module_title, m.module_title_en, m.module_title_ru),
           }))
         : [];
       res.json(list);
@@ -141,8 +143,10 @@ router.get('/student/:userId', authenticateToken, requireRole(['instructor', 'ad
       s.id as slide_id,
       s.title as slide_title,
       s.title_en as slide_title_en,
+      s.title_ru as slide_title_ru,
       m.title as module_title,
       m.title_en as module_title_en,
+      m.title_ru as module_title_ru,
       sp.time_spent,
       sp.completed,
       sp.completed_at
@@ -160,8 +164,8 @@ router.get('/student/:userId', authenticateToken, requireRole(['instructor', 'ad
       const list = Array.isArray(slides)
         ? slides.map((s) => ({
             ...s,
-            slide_title: pick(locale, s.slide_title, s.slide_title_en),
-            module_title: pick(locale, s.module_title, s.module_title_en),
+            slide_title: pick(locale, s.slide_title, s.slide_title_en, s.slide_title_ru),
+            module_title: pick(locale, s.module_title, s.module_title_en, s.module_title_ru),
           }))
         : [];
       res.json(list);

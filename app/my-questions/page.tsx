@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useLanguage, dateLocaleFor } from '@/lib/i18n/LanguageContext';
 import { localeHeaders } from '@/lib/i18n/localeHeader';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
@@ -11,7 +11,7 @@ export default function MyQuestionsPage() {
   const { t, locale } = useLanguage();
   const [questions, setQuestions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const dateLocale = locale === 'en' ? 'en-US' : 'he-IL';
+  const dateLocale = dateLocaleFor(locale);
 
   useEffect(() => {
     const token = localStorage.getItem('token');

@@ -74,13 +74,15 @@ export default function CourseViewer({ course }: { course: any }) {
   const courseTitle = pickLocalized(
     locale,
     course.title_he || course.title,
-    course.title_en
+    course.title_en,
+    course.title_ru
   );
   const moduleTitle = selectedModule
     ? pickLocalized(
         locale,
         selectedModule.title_he || selectedModule.title,
-        selectedModule.title_en
+        selectedModule.title_en,
+        selectedModule.title_ru
       )
     : '';
 
@@ -106,7 +108,12 @@ export default function CourseViewer({ course }: { course: any }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
         {course.modules.map((module: any, index: number) => {
           const active = selectedModule?.id === module.id;
-          const title = pickLocalized(locale, module.title_he || module.title, module.title_en);
+          const title = pickLocalized(
+            locale,
+            module.title_he || module.title,
+            module.title_en,
+            module.title_ru
+          );
           return (
             <button
               key={module.id}

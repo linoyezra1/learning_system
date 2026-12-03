@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useLanguage, dateLocaleFor } from '@/lib/i18n/LanguageContext';
 import { localeHeaders } from '@/lib/i18n/localeHeader';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
@@ -95,7 +95,7 @@ export default function QuestionsPage() {
   };
 
   const isInstructor = user?.role === 'instructor' || user?.role === 'admin';
-  const dateLocale = locale === 'en' ? 'en-US' : 'he-IL';
+  const dateLocale = dateLocaleFor(locale);
 
   if (loading) {
     return <div className="loading">{t('quiz.loading')}</div>;

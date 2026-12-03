@@ -7,7 +7,8 @@ export function readStoredLocale(): Locale {
   if (typeof window === 'undefined') return 'he';
   try {
     const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
-    return saved === 'en' ? 'en' : 'he';
+    if (saved === 'en' || saved === 'ru' || saved === 'he') return saved;
+    return 'he';
   } catch {
     return 'he';
   }

@@ -113,8 +113,10 @@ router.get('/my-questions', authenticateToken, (req, res) => {
       sq.*,
       s.title as slide_title,
       s.title_en as slide_title_en,
+      s.title_ru as slide_title_ru,
       m.title as module_title,
-      m.title_en as module_title_en
+      m.title_en as module_title_en,
+      m.title_ru as module_title_ru
     FROM student_questions sq
     LEFT JOIN slides s ON sq.slide_id = s.id
     LEFT JOIN modules m ON s.module_id = m.id
@@ -129,8 +131,8 @@ router.get('/my-questions', authenticateToken, (req, res) => {
       const list = Array.isArray(questions)
         ? questions.map((q) => ({
             ...q,
-            slide_title: pick(locale, q.slide_title, q.slide_title_en),
-            module_title: pick(locale, q.module_title, q.module_title_en),
+            slide_title: pick(locale, q.slide_title, q.slide_title_en, q.slide_title_ru),
+            module_title: pick(locale, q.module_title, q.module_title_en, q.module_title_ru),
           }))
         : [];
       res.json(list);
@@ -150,8 +152,10 @@ router.get('/all-questions', authenticateToken, requireRole(['instructor', 'admi
     u.username,
     s.title as slide_title,
     s.title_en as slide_title_en,
+    s.title_ru as slide_title_ru,
     m.title as module_title,
-    m.title_en as module_title_en
+    m.title_en as module_title_en,
+    m.title_ru as module_title_ru
   FROM student_questions sq
   JOIN users u ON sq.user_id = u.id
   LEFT JOIN slides s ON sq.slide_id = s.id
@@ -179,8 +183,8 @@ router.get('/all-questions', authenticateToken, requireRole(['instructor', 'admi
     const list = Array.isArray(questions)
       ? questions.map((q) => ({
           ...q,
-          slide_title: pick(locale, q.slide_title, q.slide_title_en),
-          module_title: pick(locale, q.module_title, q.module_title_en),
+          slide_title: pick(locale, q.slide_title, q.slide_title_en, q.slide_title_ru),
+          module_title: pick(locale, q.module_title, q.module_title_en, q.module_title_ru),
         }))
       : [];
     res.json(list);
